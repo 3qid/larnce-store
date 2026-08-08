@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { SessionProvider } from "next-auth/react";
 import "./globals.css";
 //  الاستيراد الصحيح باستخدام المسار المباشر
 import Navbar from "../components/Navbar";
@@ -31,13 +32,15 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <Navbar />
-        
-        <main className="flex-grow">
-          {children}
-        </main>
-        
-        <Footer />
+        <SessionProvider>
+          <Navbar />
+
+          <main className="flex-grow">
+            {children}
+          </main>
+
+          <Footer />
+        </SessionProvider>
       </body>
     </html>
   );

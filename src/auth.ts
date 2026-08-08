@@ -52,6 +52,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ],
   session: { strategy: "jwt" }, // استخدام JWT Tokens للجلسات
   callbacks: {
+    ...authConfig.callbacks,
     // إدخال بيانات المستخدم الحساسة داخل الـ JWT Token
     async jwt({ token, user }) {
       if (user) {

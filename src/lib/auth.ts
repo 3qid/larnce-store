@@ -2,10 +2,10 @@
 
 import { signIn, signOut } from "@/auth";
 
-export const login = async () => {
-  await signIn("github", { redirectTo: "/" });
+export const login = async (formData: FormData) => {
+  await signIn("credentials", formData, { redirectTo: "/" });
 };
 
 export const logout = async () => {
-  await signOut({ redirectTo: "/auth/signin" });
+  await signOut({ redirectTo: "/login" });
 };
