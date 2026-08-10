@@ -26,7 +26,7 @@ export default function LoginPage() {
       } else {
         window.location.href = "/";
       }
-    } catch (err) {
+    } catch {
       setError("An unexpected error occurred. Please try again later.");
     } finally {
       setLoading(false);
@@ -99,7 +99,7 @@ export default function LoginPage() {
         </form>
 
         <p className="text-center text-xs text-zinc-500">
-          Don't have an account?{" "}
+          Don&apos;t have an account?{" "}
           <Link href="/signup" className="font-semibold text-red-500 hover:underline">
             Create an account
           </Link>

@@ -1,11 +1,11 @@
 import { Suspense } from "react";
-import { prisma } from "@/lib/prisma";
 import Hero from "@/components/products/Hero";
 import SearchBar from "@/components/products/SearchBar";
 import Filters from "@/components/products/Filters";
 import ProductGrid from "@/components/products/ProductGrid";
 import Pagination from "@/components/products/Pagination";
 import { ProductGridSkeleton } from "@/components/products/ProductSkeleton";
+import { getProducts } from "@/lib/products";
 
 export const revalidate = 0;
 
@@ -24,79 +24,23 @@ interface PageProps {
 export default async function ProductsPage({ searchParams }: PageProps) {
   const resolvedParams = await searchParams;
 
-  const query = resolvedParams.q || "";
-  const categorySlug = resolvedParams.category || "";
-  const minPrice = resolvedParams.minPrice ? parseFloat(resolvedParams.minPrice) : undefined;
-  const maxPrice = resolvedParams.maxPrice ? parseFloat(resolvedParams.maxPrice) : undefined;
-  const inStock = resolvedParams.inStock === "true";
-  const sort = resolvedParams.sort || "newest";
-  const page = parseInt(resolvedParams.page || "1", 10);
   const pageSize = 12;
+  const result = await getProducts({
+    q: resolvedParams.q || undefined,
+    category: resolvedParams.category || undefined,
+    minPrice: resolvedParams.minPrice
+      ? parseFloat(resolvedParams.minPrice)
+      : undefined,
+    maxPrice: resolvedParams.maxPrice
+      ? parseFloat(resolvedParams.maxPrice)
+      : undefined,
+    inStock: resolvedParams.inStock === "true",
+    sort: resolvedParams.sort || undefined,
+    page: parseInt(resolvedParams.page || "1", 10) || 1,
+    pageSize,
+  });
 
-  // Build Prisma Where Clause dynamically
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const where: any = {
-    isPublished: true,
-  };
-
-  if (query) {
-    where.OR = [
-      { name: { contains: query, mode: "insensitive" } },
-      { description: { contains: query, mode: "insensitive" } },
-    ];
-  }
-
-  if (categorySlug) {
-    where.category = {
-      slug: categorySlug,
-    };
-  }
-
-  if (minPrice !== undefined || maxPrice !== undefined) {
-    where.price = {};
-    if (minPrice !== undefined && !isNaN(minPrice)) where.price.gte = minPrice;
-    if (maxPrice !== undefined && !isNaN(maxPrice)) where.price.lte = maxPrice;
-  }
-
-  if (inStock) {
-    where.stock = { gt: 0 };
-  }
-
-  // Build Prisma OrderBy Clause dynamically
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let orderBy: any = { createdAt: "desc" };
-  if (sort === "price_asc") {
-    orderBy = { price: "asc" };
-  } else if (sort === "price_desc") {
-    orderBy = { price: "desc" };
-  }
-
-  const [productsRaw, totalCount, categories] = await Promise.all([
-    prisma.product.findMany({
-      where,
-      orderBy,
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-    }),
-    prisma.product.count({ where }),
-    prisma.category.findMany({
-      select: { id: true, name: true, slug: true },
-      orderBy: { name: "asc" },
-    }),
-  ]);
-
-  const totalPages = Math.ceil(totalCount / pageSize);
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const products = productsRaw.map((p: any) => ({    id: p.id,
-    name: p.name,
-    slug: p.slug,
-    description: p.description,
-    price: Number(p.price),
-    stock: p.stock,
-    images: p.images,
-    categoryId: p.categoryId,
-  }));
+  const { products, totalCount, totalPages, page, categories } = result;
 
   return (
     <div className="min-h-screen bg-[#09090B] text-zinc-100 selection:bg-red-600 selection:text-white">

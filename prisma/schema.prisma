@@ -173,3 +173,29 @@ model Review {
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
 }
+
+// ==========================================
+// 4. COMPETITIONS (TOURNAMENTS)
+// ==========================================
+
+enum CompetitionStatus {
+  OPEN
+  LIVE
+  FINISHED
+}
+
+model Competition {
+  id         String             @id @default(cuid())
+  name       String
+  game       String
+  format     String
+  prize      Decimal            @db.Decimal(10, 2)
+  entryFee   Decimal            @db.Decimal(10, 2)
+  maxPlayers Int                @default(16)
+  players    Int                @default(0)
+  startsAt   DateTime
+  status     CompetitionStatus  @default(OPEN)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

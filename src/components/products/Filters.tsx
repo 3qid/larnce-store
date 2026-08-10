@@ -38,7 +38,8 @@ export default function Filters({ categories }: FiltersProps) {
       withParams((params) => {
         if (inStock) params.delete("inStock");
         else params.set("inStock", "true");
-      })
+      }),
+      { scroll: false }
     );
   }
 
@@ -49,7 +50,8 @@ export default function Filters({ categories }: FiltersProps) {
         else params.delete("minPrice");
         if (maxPrice.trim()) params.set("maxPrice", maxPrice.trim());
         else params.delete("maxPrice");
-      })
+      }),
+      { scroll: false }
     );
   }
 
@@ -58,7 +60,8 @@ export default function Filters({ categories }: FiltersProps) {
       withParams((params) => {
         if (next === "newest") params.delete("sort");
         else params.set("sort", next);
-      })
+      }),
+      { scroll: false }
     );
   }
 
@@ -78,6 +81,7 @@ export default function Filters({ categories }: FiltersProps) {
         <div className="flex flex-wrap gap-2 lg:flex-col lg:items-start">
           <Link
             href={withParams((params) => params.delete("category"))}
+            scroll={false}
             className={`rounded-lg px-3 py-2 text-sm transition ${
               !activeCategory
                 ? "bg-red-600 text-white"
@@ -90,6 +94,7 @@ export default function Filters({ categories }: FiltersProps) {
             <Link
               key={category.id}
               href={withParams((params) => params.set("category", category.slug))}
+              scroll={false}
               className={`rounded-lg px-3 py-2 text-sm transition ${
                 activeCategory === category.slug
                   ? "bg-red-600 text-white"

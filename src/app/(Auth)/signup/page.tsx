@@ -33,7 +33,7 @@ export default function SignupPage() {
           window.location.href = "/login";
         }, 1500);
       }
-    } catch (err) {
+    } catch {
       setError("Unable to connect to server. Please try again later.");
     } finally {
       setLoading(false);

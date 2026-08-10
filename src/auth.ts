@@ -6,6 +6,7 @@ import authConfig from "./auth.config";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
+  trustHost: true,
   providers: [
     Credentials({
       name: "Credentials",
@@ -57,8 +58,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
-        token.role = (user as any).role;
-        token.phone = (user as any).phone;
+        const extended = user as { role?: string; phone?: string | null };
+        token.role = extended.role;
+        token.phone = extended.phone;
       }
       return token;
     },
@@ -66,8 +68,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async session({ session, token }) {
       if (session.user) {
         session.user.id = token.id as string;
-        (session.user as any).role = token.role;
-        (session.user as any).phone = token.phone;
+        (session.user as { role?: string }).role = token.role as string | undefined;
+        (session.user as { phone?: string | null }).phone = token.phone as string | null | undefined;
       }
       return session;
     },

@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 interface Product {
   id: string;
   name: string;
@@ -18,7 +20,10 @@ export default function ProductCard({ product }: { product: Product }) {
   const image = product.images[0];
 
   return (
-    <article className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-900/50 transition hover:border-zinc-700 hover:bg-zinc-900">
+    <Link
+      href={`/products/${product.slug}`}
+      className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-900/50 transition hover:border-zinc-700 hover:bg-zinc-900"
+    >
       <div className="relative aspect-square overflow-hidden bg-zinc-800/60">
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -66,6 +71,6 @@ export default function ProductCard({ product }: { product: Product }) {
           </span>
         </div>
       </div>
-    </article>
+    </Link>
   );
 }

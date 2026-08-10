@@ -30,6 +30,7 @@ export default function Pagination({ currentPage, totalPages }: PaginationProps)
     <nav className="mt-10 flex items-center justify-center gap-2">
       <Link
         href={pageHref(currentPage - 1)}
+        scroll={false}
         aria-disabled={currentPage <= 1}
         className={`flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-800 transition ${
           currentPage <= 1
@@ -44,6 +45,7 @@ export default function Pagination({ currentPage, totalPages }: PaginationProps)
         <Link
           key={page}
           href={pageHref(page)}
+          scroll={false}
           className={`flex h-10 w-10 items-center justify-center rounded-lg text-sm font-semibold transition ${
             page === currentPage
               ? "bg-red-600 text-white"
@@ -56,6 +58,7 @@ export default function Pagination({ currentPage, totalPages }: PaginationProps)
 
       <Link
         href={pageHref(currentPage + 1)}
+        scroll={false}
         aria-disabled={currentPage >= totalPages}
         className={`flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-800 transition ${
           currentPage >= totalPages

@@ -8,7 +8,15 @@ export const authConfig = {
   callbacks: {
     authorized({ auth, request: { nextUrl } }) {
       const isLoggedIn = !!auth?.user;
-      const isOnDashboard = nextUrl.pathname.startsWith("/admin") || nextUrl.pathname.startsWith("/profile");
+      const isOnAdmin = nextUrl.pathname.startsWith("/admin");
+      const isOnDashboard = nextUrl.pathname.startsWith("/profile");
+
+      if (isOnAdmin) {
+        if (isLoggedIn && (auth?.user as { role?: string })?.role === "ADMIN") {
+          return true;
+        }
+        return false; // إعادة التوجيه إلى صفحة التسجيل
+      }
 
       if (isOnDashboard) {
         if (isLoggedIn) return true;
