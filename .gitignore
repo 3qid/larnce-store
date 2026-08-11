@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -42,4 +43,16 @@ next-env.d.ts
 
 /src/generated/prisma
 
-/src/generated/prisma
+# local scratch files
+/test-*.ts
+/test-*.mjs
+
+# AI tooling (not part of the app)
+.agents
+.claude
+.windsurf
+.cursor
+skills-lock.json
+repomix-output.xml
+AGENTS.md
+CLAUDE.md
