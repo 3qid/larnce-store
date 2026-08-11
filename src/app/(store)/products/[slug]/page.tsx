@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight, Package, Truck } from "lucide-react";
 import { getProductBySlug } from "@/lib/products";
+import { formatAED } from "@/lib/currency";
 import ProductGrid from "@/components/products/ProductGrid";
 import AddToCartButton from "@/components/products/AddToCartButton";
 
@@ -10,11 +11,6 @@ export const revalidate = 0;
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
-
-const priceFormatter = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
 
 export default async function ProductDetailPage({ params }: PageProps) {
   const { slug } = await params;
@@ -80,7 +76,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
             </h1>
 
             <p className="mt-4 text-3xl font-bold text-red-600">
-              {priceFormatter.format(product.price)}
+              {formatAED(product.price)}
             </p>
 
             <p className="mt-6 whitespace-pre-line text-sm leading-7 text-zinc-400">

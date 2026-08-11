@@ -29,7 +29,7 @@ export default async function HomePage() {
     {
       icon: Truck,
       title: "Fast UAE Delivery",
-      text: "Free delivery across all 7 emirates on orders over $100.",
+      text: "Free delivery across all 7 emirates on orders over AED 100.",
     },
     {
       icon: BadgeCheck,

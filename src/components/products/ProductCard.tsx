@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatAED } from "@/lib/currency";
 
 interface Product {
   id: string;
@@ -10,11 +11,6 @@ interface Product {
   images: string[];
   categoryId: string;
 }
-
-const priceFormatter = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
 
 export default function ProductCard({ product }: { product: Product }) {
   const image = product.images[0];
@@ -60,7 +56,7 @@ export default function ProductCard({ product }: { product: Product }) {
 
         <div className="mt-4 flex items-center justify-between border-t border-zinc-800 pt-4">
           <span className="text-lg font-bold text-white">
-            {priceFormatter.format(product.price)}
+            {formatAED(product.price)}
           </span>
           <span
             className={`text-xs font-medium ${

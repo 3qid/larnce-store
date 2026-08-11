@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { formatAED } from "@/lib/currency";
+import { Trophy } from "lucide-react";
 
 export const revalidate = 0;
 
@@ -32,7 +34,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
     );
   }
 
-  const [user, orders] = await Promise.all([
+  const [user, orders, competitionEntries] = await Promise.all([
     prisma.user.findUnique({
       where: { id: session.user.id },
       select: { id: true, name: true, email: true, phone: true },
@@ -40,6 +42,11 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
     prisma.order.findMany({
       where: { userId: session.user.id },
       include: { items: { include: { product: true } } },
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.competitionEntry.findMany({
+      where: { userId: session.user.id },
+      include: { competition: true },
       orderBy: { createdAt: "desc" },
     }),
   ]);
@@ -123,7 +130,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
                           {order.status}
                         </span>
                         <span className="text-lg font-bold text-white">
-                          ${Number(order.totalAmount).toFixed(2)}
+                          {formatAED(Number(order.totalAmount))}
                         </span>
                       </div>
                     </div>
@@ -146,7 +153,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
                             <span className="text-zinc-500">× {item.quantity}</span>
                           </span>
                           <span className="text-zinc-400">
-                            ${(Number(item.price) * item.quantity).toFixed(2)}
+                            {formatAED(Number(item.price) * item.quantity)}
                           </span>
                         </li>
                       ))}
@@ -154,6 +161,56 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
                   </div>
                 ))}
               </Suspense>
+            </div>
+          )}
+        </section>
+
+        {/* My competitions */}
+        <section className="mt-10">
+          <h2 className="text-xl font-bold text-white">My Competitions</h2>
+
+          {competitionEntries.length === 0 ? (
+            <div className="mt-6 flex flex-col items-center rounded-2xl border border-dashed border-zinc-800 py-16 text-center">
+              <Trophy className="h-8 w-8 text-zinc-600" />
+              <p className="mt-4 text-zinc-400">No competitions joined yet.</p>
+              <Link
+                href="/competitions"
+                className="mt-4 rounded-xl bg-red-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700"
+              >
+                Browse Competitions
+              </Link>
+            </div>
+          ) : (
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              {competitionEntries.map((entry) => (
+                <div
+                  key={entry.id}
+                  className="flex items-center justify-between rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5"
+                >
+                  <div>
+                    <p className="font-semibold text-zinc-100">
+                      {entry.competition.name}
+                    </p>
+                    <p className="mt-1 text-xs text-zinc-500">
+                      {entry.competition.game} · {entry.competition.format}
+                    </p>
+                    <p className="mt-1 text-xs text-zinc-500">
+                      Prize {formatAED(Number(entry.competition.prize))} ·{" "}
+                      {new Date(entry.competition.startsAt).toLocaleDateString("en-US", {
+                        year: "numeric",
+                        month: "short",
+                        day: "numeric",
+                      })}
+                    </p>
+                  </div>
+                  <Link
+                    href="/competitions"
+                    className="rounded-xl border border-zinc-700 px-4 py-2 text-sm font-semibold text-zinc-300 transition hover:border-white hover:text-white"
+                  >
+                    View
+                  </Link>
+                </div>
+              ))}
             </div>
           )}
         </section>

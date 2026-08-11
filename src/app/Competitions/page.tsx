@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { formatAED } from "@/lib/currency";
+import JoinCompetitionButton from "@/components/competitions/JoinCompetitionButton";
 import { Trophy, Users, CalendarClock, Ticket } from "lucide-react";
 
 export const revalidate = 0;
@@ -41,7 +44,10 @@ export default async function CompetitionsPage({
   const activeGame = params.game || "";
   const activeStatus = params.status || "";
 
-  const [games, competitions] = await Promise.all([
+  const session = await auth();
+  const userId = session?.user?.id;
+
+  const [games, competitions, joined] = await Promise.all([
     prisma.competition.findMany({
       select: { game: true },
       distinct: ["game"],
@@ -56,7 +62,15 @@ export default async function CompetitionsPage({
       },
       orderBy: { startsAt: "asc" },
     }),
+    userId
+      ? prisma.competitionEntry.findMany({
+          where: { userId },
+          select: { competitionId: true },
+        })
+      : Promise.resolve([]),
   ]);
+
+  const joinedSet = new Set(joined.map((entry) => entry.competitionId));
 
   function chip(href: string, label: string, active: boolean) {
     return (
@@ -179,7 +193,7 @@ export default async function CompetitionsPage({
                         Prize Pool
                       </p>
                       <p className="mt-1 text-2xl font-extrabold text-white">
-                        ${Number(comp.prize).toFixed(2)}
+                        {formatAED(Number(comp.prize))}
                       </p>
                     </div>
                     <div className="text-right">
@@ -188,7 +202,7 @@ export default async function CompetitionsPage({
                         Entry
                       </p>
                       <p className="mt-1 text-base font-bold text-zinc-300">
-                        ${Number(comp.entryFee).toFixed(2)}
+                        {formatAED(Number(comp.entryFee))}
                       </p>
                     </div>
                   </div>
@@ -222,6 +236,14 @@ export default async function CompetitionsPage({
                       minute: "2-digit",
                     })}
                   </p>
+
+                  <JoinCompetitionButton
+                    competitionId={comp.id}
+                    status={comp.status}
+                    joined={joinedSet.has(comp.id)}
+                    isFull={comp.players >= comp.maxPlayers}
+                    isLoggedIn={Boolean(userId)}
+                  />
                 </div>
               );
             })}

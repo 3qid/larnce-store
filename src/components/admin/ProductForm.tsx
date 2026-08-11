@@ -152,7 +152,7 @@ export default function ProductForm({ categories, mode, initial }: ProductFormPr
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-zinc-300">Price ($)</label>
+          <label className="block text-sm font-medium text-zinc-300">Price (AED)</label>
           <input
             type="number"
             step="0.01"

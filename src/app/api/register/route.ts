@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcrypt";
+import { sendMail } from "@/lib/mail";
+import { generateToken, appUrl, nowPlusHours } from "@/lib/tokens";
 
 export async function POST(req: NextRequest) {
   try {
@@ -72,7 +74,40 @@ export async function POST(req: NextRequest) {
 
     console.log("✅ [User Successfully Inserted into DB]:", newUser);
 
-    // 7. Return success response to the frontend
+    // 7. Send email verification link if the user registered with an email
+    if (email_info) {
+      const verifyToken = generateToken();
+
+      await prisma.$transaction([
+        prisma.verificationToken.deleteMany({ where: { identifier: email_info } }),
+        prisma.verificationToken.create({
+          data: {
+            identifier: email_info,
+            token: verifyToken,
+            expires: nowPlusHours(24),
+          },
+        }),
+      ]);
+
+      const verifyUrl = `${appUrl()}/verify-email?token=${verifyToken}`;
+
+      await sendMail({
+        to: email_info,
+        subject: "Verify your Larnce Store email",
+        html: `
+          <h2>Welcome to Larnce Store, ${name}!</h2>
+          <p>Please confirm your email address to finish setting up your account.</p>
+          <p>
+            <a href="${verifyUrl}" style="background:#dc2626;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block;">
+              Verify Email
+            </a>
+          </p>
+          <p>This link is valid for 24 hours.</p>
+        `,
+      });
+    }
+
+    // 8. Return success response to the frontend
     return NextResponse.json(
       { success: true, message: "User registered successfully!", data: newUser },
       { status: 201 }

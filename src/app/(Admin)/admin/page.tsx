@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { formatAED } from "@/lib/currency";
 
 export const revalidate = 0;
 
@@ -89,7 +90,7 @@ export default async function AdminDashboardPage() {
                     {product.category.name}
                   </td>
                   <td className="px-6 py-4 text-zinc-200">
-                    ${Number(product.price).toFixed(2)}
+                    {formatAED(Number(product.price))}
                   </td>
                   <td className="px-6 py-4 text-zinc-400">{product.stock}</td>
                   <td className="px-6 py-4">

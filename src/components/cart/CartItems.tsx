@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Minus, Plus, Trash2, Truck, BadgeCheck } from "lucide-react";
+import { formatAED } from "@/lib/currency";
 
 interface CartItem {
   id: string;
@@ -72,7 +73,7 @@ export default function CartItems({ items }: { items: CartItem[] }) {
                 <p className="mt-2 text-xs text-zinc-400">
                   Unit price:{" "}
                   <span className="font-semibold text-zinc-200">
-                    ${item.product.price.toFixed(2)}
+                    {formatAED(item.product.price)}
                   </span>
                 </p>
               </div>
@@ -127,7 +128,7 @@ export default function CartItems({ items }: { items: CartItem[] }) {
               </div>
 
               <span className="text-base font-bold text-white">
-                ${(item.product.price * item.quantity).toFixed(2)}
+                {formatAED(item.product.price * item.quantity)}
               </span>
             </div>
           </div>

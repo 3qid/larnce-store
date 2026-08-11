@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil, Trash2, Check, X } from "lucide-react";
+import { formatAED } from "@/lib/currency";
 
 interface Competition {
   id: string;
@@ -180,7 +181,7 @@ export default function CompetitionManager({
             step="0.01"
             value={form.prize}
             onChange={(e) => setField("prize", e.target.value)}
-            placeholder="Prize ($)"
+            placeholder="Prize (AED)"
             className={inputClass}
           />
           <input
@@ -189,7 +190,7 @@ export default function CompetitionManager({
             step="0.01"
             value={form.entryFee}
             onChange={(e) => setField("entryFee", e.target.value)}
-            placeholder="Entry fee ($)"
+            placeholder="Entry fee (AED)"
             className={inputClass}
           />
           <input
@@ -303,7 +304,7 @@ export default function CompetitionManager({
                       className={inputClass}
                     />
                   ) : (
-                    `$${comp.prize.toFixed(2)}`
+                    formatAED(comp.prize)
                   )}
                 </td>
                 <td className="px-6 py-4 text-zinc-400">
@@ -319,7 +320,7 @@ export default function CompetitionManager({
                       className={inputClass}
                     />
                   ) : (
-                    `$${comp.entryFee.toFixed(2)}`
+                    formatAED(comp.entryFee)
                   )}
                 </td>
                 <td className="px-6 py-4 text-zinc-400">

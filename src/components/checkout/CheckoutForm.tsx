@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { formatAED } from "@/lib/currency";
 
 const EMIRATES = [
   "Abu Dhabi",
@@ -14,7 +14,6 @@ const EMIRATES = [
 ];
 
 export default function CheckoutForm({ total }: { total: number }) {
-  const router = useRouter();
   const [emirate, setEmirate] = useState("");
   const [street, setStreet] = useState("");
   const [area, setArea] = useState("");
@@ -37,7 +36,7 @@ export default function CheckoutForm({ total }: { total: number }) {
     setError("");
 
     try {
-      const res = await fetch("/api/orders", {
+      const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ shippingAddress: buildAddress() }),
@@ -45,11 +44,11 @@ export default function CheckoutForm({ total }: { total: number }) {
 
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Failed to place order.");
+        setError(data.error || "Failed to start checkout.");
         return;
       }
 
-      router.push("/profile?placed=1");
+      window.location.href = data.url;
     } catch {
       setError("Unable to reach the server. Please try again.");
     } finally {
@@ -152,7 +151,7 @@ export default function CheckoutForm({ total }: { total: number }) {
         disabled={loading}
         className="w-full rounded-xl bg-red-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-50"
       >
-        {loading ? "Placing Order..." : `Place Order • $${total.toFixed(2)}`}
+        {loading ? "Redirecting to payment..." : `Place Order • ${formatAED(total)}`}
       </button>
     </form>
   );
